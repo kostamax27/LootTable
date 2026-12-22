@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace kostamax27\loottable;
 
+use Ahc\Json\Comment;
 use InvalidArgumentException;
-use JsonException;
+use RuntimeException;
 use function array_is_list;
 use function array_key_exists;
 use function count;
@@ -16,9 +17,7 @@ use function is_bool;
 use function is_float;
 use function is_int;
 use function is_string;
-use function json_decode;
 use function var_export;
-use const JSON_THROW_ON_ERROR;
 use const PHP_INT_MAX;
 use const PHP_INT_MIN;
 
@@ -26,8 +25,8 @@ final class LootData{
 
 	public static function fromJson(string $json) : self{
 		try{
-			$data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-		}catch(JsonException $e){
+			$data = (new Comment())->decode($json, true);
+		}catch(RuntimeException $e){
 			throw new InvalidArgumentException("Malformed JSON: {$e->getMessage()}", $e->getCode(), $e);
 		}
 		is_array($data) || throw new InvalidArgumentException("Expected a JSON object at the root, got " . get_debug_type($data));
